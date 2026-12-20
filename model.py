@@ -16,11 +16,25 @@ class Task:
     pre_tasks: set = field(default_factory=set)
     post_tasks: set = field(default_factory=set)
 
+# Function to get all blocks within reach of a given position
+def blocks_within_reach(x, y, z, reach):
+    grid_x, grid_y, grid_z = grid_size
+    blocks = []
+    for dx in range(-reach, reach + 1):
+        for dy in range(-reach, reach + 1):
+            for dz in range(-reach, reach + 1):
+                block_x = x + dx
+                block_y = y + dy
+                block_z = z + dz
+                if 0 <= block_x < grid_x and 0 <= block_y < grid_y and 0 <= block_z < grid_z:
+                    blocks.append((x + dx, y + dy, z + dz))
+    return blocks
+
 # Function that sets up all task for a simulation seed
 def setup_tasks():
     grid_x, grid_y, grid_z = grid_size
     tasks = []
-    task_id = {}
+    task_lookup = {}
 
     for phase in range(len(phases)):
         name, cost_ms, reach = phases[phase]
@@ -38,13 +52,19 @@ def setup_tasks():
                         pos=pos,
                         cost_ms=cost_ms
                     )
+
+                    for (bx, by, bz) in blocks_within_reach(x, y, z, reach):
+                        task.reads.add((phase, bx, by, bz))
+                        if phase > 0:
+                            # Add dependencies
+                            prev_task = task_lookup.get((phase - 1, bx, by, bz))
+                            task.pre_tasks.add(prev_task.id)
+                            prev_task.post_tasks.add(task.id)
+
                     tasks.append(task)
+                    task_lookup[(phase, x, y, z)] = task
 
                     print(f"Added task {task_id}, pos {pos}, phase {phase} ")  # Debug
-
-                    if phase > 0:
-                        # Add dependencies
-                        pass
     return tasks
 
 if __name__ == "__main__":
