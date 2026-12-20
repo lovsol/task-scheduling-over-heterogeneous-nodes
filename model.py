@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
-import random
+#import random
 
 # Test settings during implementation
-grid_size = (10, 10, 10)
-phases = [("Phase 1", 5, 1), ("Phase 2", 10, 1), ("Phase 3", 5, 1)]
+# grid_size = (10, 10, 10)
+# phases = [("Phase 1", 5, 1), ("Phase 2", 10, 1), ("Phase 3", 5, 1)]
 
 # Class representing a task
 @dataclass
@@ -17,7 +17,7 @@ class Task:
     post_tasks: set = field(default_factory=set)
 
 # Function to get all blocks within reach of a given position
-def blocks_within_reach(x, y, z, reach):
+def blocks_within_reach(x, y, z, reach, grid_size):
     grid_x, grid_y, grid_z = grid_size
     blocks = []
     for dx in range(-reach, reach + 1):
@@ -31,7 +31,7 @@ def blocks_within_reach(x, y, z, reach):
     return blocks
 
 # Function that sets up all task for a simulation seed
-def setup_tasks():
+def setup_tasks(grid_size, phases):
     grid_x, grid_y, grid_z = grid_size
     tasks = []
     task_lookup = {}
@@ -53,7 +53,7 @@ def setup_tasks():
                         cost_ms=cost_ms
                     )
 
-                    for (bx, by, bz) in blocks_within_reach(x, y, z, reach):
+                    for (bx, by, bz) in blocks_within_reach(x, y, z, reach, grid_size):
                         task.reads.add((phase, bx, by, bz))
                         if phase > 0:
                             # Add dependencies
@@ -64,9 +64,9 @@ def setup_tasks():
                     tasks.append(task)
                     task_lookup[(phase, x, y, z)] = task
 
-                    print(f"Added task {task_id}, pos {pos}, phase {phase} ")  # Debug
+                    #print(f"Added task {task_id}, pos {pos}, phase {phase} ")  # Debug
     return tasks
 
-if __name__ == "__main__":
-    tasks = setup_tasks()
-    print(f"Total tasks created: {len(tasks)}")
+#if __name__ == "__main__":
+#    tasks = setup_tasks()
+#    print(f"Total tasks created: {len(tasks)}")
