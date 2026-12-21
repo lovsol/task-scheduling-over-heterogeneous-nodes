@@ -1,5 +1,3 @@
-# import simulation
-
 class NaivePullScheduler:
     def __init__(self):
         self.ready_tasks = []

@@ -1,9 +1,13 @@
-from turtle import position
-
 from tasks import setup_tasks
 from nodes import make_nodes
 from schedulers import NaivePullScheduler
 from simulation import Simulation
+
+# Terminal message colors for easy test overview
+class Colors:
+    ERROR = '\033[91m'
+    PASS = '\033[92m'
+    RESET = '\033[0m'
 
 # Experiment parameters
 TASK_GRID_SIZE = (5, 5, 5)  # (x, y, z) dimensions of the grid
@@ -50,9 +54,9 @@ def main():
                 dependency_violations += 1
 
     if dependency_violations > 0:
-        print(f"ERROR: Dependency violation, number of violations: {dependency_violations}")
+        print(f"{Colors.ERROR}ERROR: Dependency violation, number of violations: {dependency_violations}{Colors.RESET}")
     else:
-        print(f"PASS: No dependency violations detected.")
+        print(f"{Colors.PASS}PASS: No dependency violations detected.{Colors.RESET}")
 
 if __name__ == "__main__":
     main()

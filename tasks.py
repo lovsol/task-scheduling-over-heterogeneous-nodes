@@ -1,9 +1,4 @@
 from dataclasses import dataclass, field
-#import random
-
-# Test settings during implementation
-# grid_size = (10, 10, 10)
-# phases = [("Phase 1", 5, 1), ("Phase 2", 10, 1), ("Phase 3", 5, 1)]
 
 # Class representing a task
 @dataclass
@@ -64,7 +59,6 @@ def setup_tasks(grid_size, phases):
                     tasks.append(task)
                     task_lookup[(phase, x, y, z)] = task
 
-                    #print(f"Added task {task_id}, pos {pos}, phase {phase} ")  # Debug
     return tasks
 
 #if __name__ == "__main__":
