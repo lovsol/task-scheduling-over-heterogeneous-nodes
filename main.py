@@ -1,5 +1,5 @@
-from model import setup_tasks
-from simulator import make_nodes
+from tasks import setup_tasks
+from nodes import make_nodes
 
 # Experiment parameters
 TASK_GRID_SIZE = (10, 10, 10)  # (x, y, z) dimensions of the grid
