@@ -1,8 +1,12 @@
+from turtle import position
+
 from tasks import setup_tasks
 from nodes import make_nodes
+from schedulers import NaivePullScheduler
+from simulation import Simulation
 
 # Experiment parameters
-TASK_GRID_SIZE = (10, 10, 10)  # (x, y, z) dimensions of the grid
+TASK_GRID_SIZE = (5, 5, 5)  # (x, y, z) dimensions of the grid
 TASK_PHASES = [
     ("Phase 1", 5, 1),  # (name, cost_ms, reach)
     ("Phase 2", 10, 2),
@@ -31,6 +35,24 @@ def main():
     # Print out the nodes
     for node in nodes:
         print(node)
+
+    order = Simulation(tasks, nodes, NaivePullScheduler(), read_ms=1).run()
+    print("Completed tasks order:", order)
+
+    # Enumerate completed tasks in order
+    position_map = {task_id: i for i, task_id in enumerate(order)}
+
+    # Check for dependency violations
+    dependency_violations = 0
+    for task in tasks:
+        for pre_id in task.pre_tasks:
+            if position_map[pre_id] > position_map[task.id]:
+                dependency_violations += 1
+
+    if dependency_violations > 0:
+        print(f"ERROR: Dependency violation, number of violations: {dependency_violations}")
+    else:
+        print(f"PASS: No dependency violations detected.")
 
 if __name__ == "__main__":
     main()
