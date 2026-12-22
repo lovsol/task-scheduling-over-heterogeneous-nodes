@@ -18,6 +18,7 @@ class Simulation:
         self.total_chunks_read = 0              # Total number of chunks read during simulation
         #self.total_idle_time = 0.0              # Total time ready tasks were waiting to be assigned to a task
         # Computational cost?
+        self.task_log = []
     
     def run(self):
         for task in self.tasks:
@@ -69,7 +70,20 @@ class Simulation:
 
 
     def start_task(self, node, task):
-        duration = task.cost_ms * node.speed_ratio
+        missing_chunks = node.read_chunks(task.reads)
+        self.total_chunks_read += missing_chunks
+        duration = task.cost_ms * node.speed_ratio + self.read_ms * missing_chunks
         node.current_task = task
         node.finish_time = self.simulated_time +duration
         node.time_spent_ms += duration
+
+        self.task_log.append({
+            "task": task.id,
+            "phase": task.phases,
+            "node": node.id,
+            "start": self.simulated_time,
+            "finish": node.finish_time,
+            "total_time_ms": task.cost_ms * node.speed_ratio,
+            "missing_chunks": missing_chunks,
+            "read_ms": self.read_ms * missing_chunks
+        })

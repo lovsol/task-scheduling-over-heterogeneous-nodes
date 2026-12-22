@@ -10,7 +10,7 @@ class Colors:
     RESET = '\033[0m'
 
 # Experiment parameters
-TASK_GRID_SIZE = (5, 5, 5)  # (x, y, z) dimensions of the grid
+TASK_GRID_SIZE = (3, 3, 3)  # (x, y, z) dimensions of the grid
 TASK_PHASES = [
     ("Phase 1", 5, 1),  # (name, cost_ms, reach)
     ("Phase 2", 10, 2),
@@ -45,6 +45,14 @@ def main():
     simulation = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS)
     makespan = simulation.run()
     print(f"Makespan {makespan} ms")
+
+    for entry in simulation.task_log[:]:
+        print(f"Task: {entry['task']}\nAssigned to node: {entry['node']}")
+        print(f"In phase: {entry['phase']}")
+        print(f"Started at: {entry['start']}\nFinished at: {entry['finish']}")
+        print(f"Total computing time (ms): {entry['total_time_ms']}\nNumber of missing chunks: {entry['missing_chunks']}")
+        print(f"Read time: {entry['read_ms']}\n")
+
 
     #order = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS).run()
     #print("Completed tasks order:", order)
