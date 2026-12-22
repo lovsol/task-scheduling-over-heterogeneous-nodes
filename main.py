@@ -19,13 +19,14 @@ TASK_PHASES = [
 NODE_COUNT = 5
 NODE_SPEED_RATIO = 1
 NODE_CHUNK_CAPACITY = 1
+SEED = 1
 
 # Simple test function of other classes and functions for debug purposes
 def main():
     # Setup tasks based on the grid size and phases
     tasks = setup_tasks(TASK_GRID_SIZE, TASK_PHASES)
     # Setup nodes based on parameters
-    nodes = make_nodes(NODE_COUNT, NODE_SPEED_RATIO, NODE_CHUNK_CAPACITY)
+    nodes = make_nodes(NODE_COUNT, NODE_SPEED_RATIO, NODE_CHUNK_CAPACITY, SEED)
     print(f"Total tasks created: {len(tasks)}")
 
     # Print out the tasks for verification
