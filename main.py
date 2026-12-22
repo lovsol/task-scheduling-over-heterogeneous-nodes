@@ -17,9 +17,10 @@ TASK_PHASES = [
     ("Phase 3", 5, 3)
 ]
 NODE_COUNT = 5
-NODE_SPEED_RATIO = 1
+NODE_SPEED_RATIO = 2
 NODE_CHUNK_CAPACITY = 1
 SEED = 1
+READ_MS = 5
 
 # Simple test function of other classes and functions for debug purposes
 def main():
@@ -30,34 +31,38 @@ def main():
     print(f"Total tasks created: {len(tasks)}")
 
     # Print out the tasks for verification
-    for task in tasks[:3]:
-        print(f"Task ID: {task.id}, Phase: {task.phases}, Position: {task.pos}, Cost: {task.cost_ms}ms")
-        print(f"  Reads: {task.reads}")
-        print(f"  Pre-tasks: {task.pre_tasks}")
-        print(f"  Post-tasks: {task.post_tasks}")
-        print()
+    #for task in tasks[:3]:
+    #    print(f"Task ID: {task.id}, Phase: {task.phases}, Position: {task.pos}, Cost: {task.cost_ms}ms")
+    #    print(f"  Reads: {task.reads}")
+    #    print(f"  Pre-tasks: {task.pre_tasks}")
+    #    print(f"  Post-tasks: {task.post_tasks}")
+    #    print()
 
     # Print out the nodes
     for node in nodes:
-        print(node)
+        print(f"Node {node.id}: speed {node.speed_ratio}")
 
-    order = Simulation(tasks, nodes, NaivePullScheduler(), read_ms=1).run()
-    print("Completed tasks order:", order)
+    simulation = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS)
+    makespan = simulation.run()
+    print(f"Makespan {makespan} ms")
+
+    #order = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS).run()
+    #print("Completed tasks order:", order)
 
     # Enumerate completed tasks in order
-    position_map = {task_id: i for i, task_id in enumerate(order)}
+    #position_map = {task_id: i for i, task_id in enumerate(order)}
 
     # Check for dependency violations
-    dependency_violations = 0
-    for task in tasks:
-        for pre_id in task.pre_tasks:
-            if position_map[pre_id] > position_map[task.id]:
-                dependency_violations += 1
+    #dependency_violations = 0
+    #for task in tasks:
+    #    for pre_id in task.pre_tasks:
+    #        if simulation.start_times[task.id] < simulation.finish_times[pre_id]:
+    #            dependency_violations += 1
 
-    if dependency_violations > 0:
-        print(f"{Colors.ERROR}ERROR: Dependency violation, number of violations: {dependency_violations}{Colors.RESET}")
-    else:
-        print(f"{Colors.PASS}PASS: No dependency violations detected.{Colors.RESET}")
+    #if dependency_violations > 0:
+    #    print(f"{Colors.ERROR}ERROR: Dependency violation, number of violations: {dependency_violations}{Colors.RESET}")
+    #else:
+    #    print(f"{Colors.PASS}PASS: No dependency violations detected.{Colors.RESET}")
 
 if __name__ == "__main__":
     main()

@@ -1,27 +1,75 @@
 class Simulation:
     def __init__(self, tasks, nodes, scheduler, read_ms):
-        self.tasks = tasks
-        self.nodes = nodes
-        self.scheduler = scheduler
-        self.read_ms = read_ms
-        self.simulated_time = 0.0
-        self.preceding_tasks_left = {task.id: len(task.pre_tasks) for task in tasks}
-        self.completed_tasks_order = []
+        # SIMULATION PARAMETERS (set in main.py)
+        self.tasks = tasks                      # All tasks to be used in simulation
+        self.nodes = nodes                      # All nodes that will run tasks
+        self.scheduler = scheduler              # The scheduler that will make scheduling decisions
+        self.read_ms = read_ms                  # Time to read a chunk in milliseconds
 
+        # SIMULATION STATE VALUES
+        self.simulated_time = 0.0               # Current simulated time in ms
+        # Tracks the number of preceding tasks each task is waiting for
+        self.preceding_tasks_left = {task.id: len(task.pre_tasks) for task in tasks}    
+
+        # SIMULATION OUTPUT VALUES
+        self.completed_tasks_order = []         # Task ids in order they finished
+        self.start_times = {}                   # Start time of each task
+        self.finish_times = {}                  # Finish time of each task
+        self.total_chunks_read = 0              # Total number of chunks read during simulation
+        #self.total_idle_time = 0.0              # Total time ready tasks were waiting to be assigned to a task
+        # Computational cost?
+    
     def run(self):
         for task in self.tasks:
             if len(task.pre_tasks) == 0:
                 self.scheduler.push_ready_task(task)
+        self.assign_tasks()
 
-        while self.scheduler.has_ready_tasks():
-            task, node = self.scheduler.pop_ready_task(self)
-            self.completed_tasks_order.append(task.id)
+        while True:
+            next_node = None
+            for node in self.nodes:
+                if node.current_task is not None:
+                    if next_node is None or node.finish_time < next_node.finish_time:
+                        next_node = node
+            if next_node is None:
+                break
 
-            for post_task_id in task.post_tasks:
+            self.simulated_time = next_node.finish_time
+            finished_task = next_node.current_task
+            next_node.current_task = None
+
+            for post_task_id in finished_task.post_tasks:
                 self.preceding_tasks_left[post_task_id] -= 1
-                if self.preceding_tasks_left[post_task_id] == 0:
+                if self.preceding_tasks_left[post_task_id]== 0:
                     self.scheduler.push_ready_task(self.tasks[post_task_id])
 
-        return self.completed_tasks_order
+            self.assign_tasks()
+        return self.simulated_time
+
+        #while self.scheduler.has_ready_tasks():
+        #    task, node = self.scheduler.pop_ready_task(self)
+        #    self.completed_tasks_order.append(task.id)
+        #
+        #    for post_task_id in task.post_tasks:
+        #        self.preceding_tasks_left[post_task_id] -= 1
+        #        if self.preceding_tasks_left[post_task_id] == 0:
+        #            self.scheduler.push_ready_task(self.tasks[post_task_id])
+
+        #return self.completed_tasks_order
 
 
+    def assign_tasks(self):
+        while self.scheduler.has_ready_tasks() and any(node.is_free()for node in self.nodes):
+            task, node = self.scheduler.pop_ready_task(self)
+            node.queue.append(task)
+
+        for node in self.nodes:
+            if node.current_task is None and len(node.queue)>0:
+                self.start_task(node, node.queue.pop(0))
+
+
+    def start_task(self, node, task):
+        duration = task.cost_ms * node.speed_ratio
+        node.current_task = task
+        node.finish_time = self.simulated_time +duration
+        node.time_spent_ms += duration
