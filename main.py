@@ -52,8 +52,6 @@ def main():
         print(f"Started at: {entry['start']}\nFinished at: {entry['finish']}")
         print(f"Total computing time (ms): {entry['total_time_ms']}\nNumber of missing chunks: {entry['missing_chunks']}")
         print(f"Read time: {entry['read_ms']}\n")
-
-
     #order = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS).run()
     #print("Completed tasks order:", order)
 
@@ -61,16 +59,16 @@ def main():
     #position_map = {task_id: i for i, task_id in enumerate(order)}
 
     # Check for dependency violations
-    #dependency_violations = 0
-    #for task in tasks:
-    #    for pre_id in task.pre_tasks:
-    #        if simulation.start_times[task.id] < simulation.finish_times[pre_id]:
-    #            dependency_violations += 1
+    dependency_violations = 0
+    for task in tasks:
+        for pre_id in task.pre_tasks:
+            if simulation.start_times[task.id] < simulation.finish_times[pre_id]:
+                dependency_violations += 1
 
-    #if dependency_violations > 0:
-    #    print(f"{Colors.ERROR}ERROR: Dependency violation, number of violations: {dependency_violations}{Colors.RESET}")
-    #else:
-    #    print(f"{Colors.PASS}PASS: No dependency violations detected.{Colors.RESET}")
+    if dependency_violations > 0:
+        print(f"{Colors.ERROR}ERROR: Dependency violation, number of violations: {dependency_violations}{Colors.RESET}")
+    else:
+        print(f"{Colors.PASS}PASS: No dependency violations detected.{Colors.RESET}")
 
 if __name__ == "__main__":
     main()

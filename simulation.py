@@ -39,6 +39,9 @@ class Simulation:
             finished_task = next_node.current_task
             next_node.current_task = None
 
+            self.finish_times[finished_task.id] = self.simulated_time
+            self.completed_tasks_order.append(finished_task.id)
+
             for post_task_id in finished_task.post_tasks:
                 self.preceding_tasks_left[post_task_id] -= 1
                 if self.preceding_tasks_left[post_task_id]== 0:
@@ -76,6 +79,7 @@ class Simulation:
         node.current_task = task
         node.finish_time = self.simulated_time +duration
         node.time_spent_ms += duration
+        self.start_times[task.id] = self.simulated_time
 
         self.task_log.append({
             "task": task.id,
