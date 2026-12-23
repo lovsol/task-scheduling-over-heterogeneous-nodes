@@ -30,14 +30,6 @@ def main():
     nodes = make_nodes(NODE_COUNT, NODE_SPEED_RATIO, NODE_CHUNK_CAPACITY, SEED)
     print(f"Total tasks created: {len(tasks)}")
 
-    # Print out the tasks for verification
-    #for task in tasks[:3]:
-    #    print(f"Task ID: {task.id}, Phase: {task.phases}, Position: {task.pos}, Cost: {task.cost_ms}ms")
-    #    print(f"  Reads: {task.reads}")
-    #    print(f"  Pre-tasks: {task.pre_tasks}")
-    #    print(f"  Post-tasks: {task.post_tasks}")
-    #    print()
-
     # Print out the nodes
     for node in nodes:
         print(f"Node {node.id}: speed {node.speed_ratio}")

@@ -50,18 +50,6 @@ class Simulation:
             self.assign_tasks()
         return self.simulated_time
 
-        #while self.scheduler.has_ready_tasks():
-        #    task, node = self.scheduler.pop_ready_task(self)
-        #    self.completed_tasks_order.append(task.id)
-        #
-        #    for post_task_id in task.post_tasks:
-        #        self.preceding_tasks_left[post_task_id] -= 1
-        #        if self.preceding_tasks_left[post_task_id] == 0:
-        #            self.scheduler.push_ready_task(self.tasks[post_task_id])
-
-        #return self.completed_tasks_order
-
-
     def assign_tasks(self):
         while self.scheduler.has_ready_tasks() and any(node.is_free()for node in self.nodes):
             task, node = self.scheduler.pop_ready_task(self)
