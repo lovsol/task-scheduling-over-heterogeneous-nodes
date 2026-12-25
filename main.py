@@ -22,12 +22,16 @@ NODE_CHUNK_CAPACITY = 1
 SEED = 1
 READ_MS = 5
 
+# Log toggle
+PRINT_LOG = True
+
 # Simple test function of other classes and functions for debug purposes
 def main():
     # Setup tasks based on the grid size and phases
     tasks = setup_tasks(TASK_GRID_SIZE, TASK_PHASES)
     # Setup nodes based on parameters
     nodes = make_nodes(NODE_COUNT, NODE_SPEED_RATIO, NODE_CHUNK_CAPACITY, SEED)
+
     print(f"Total tasks created: {len(tasks)}")
 
     # Print out the nodes
@@ -38,19 +42,21 @@ def main():
     makespan = simulation.run()
     print(f"Makespan {makespan} ms")
 
-    for entry in simulation.task_log[:]:
-        print(f"Task: {entry['task']}\nAssigned to node: {entry['node']}")
-        print(f"In phase: {entry['phase']}")
-        print(f"Started at: {entry['start']}\nFinished at: {entry['finish']}")
-        print(f"Total computing time (ms): {entry['total_time_ms']}\nNumber of missing chunks: {entry['missing_chunks']}")
-        print(f"Read time: {entry['read_ms']}\n")
-    #order = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS).run()
-    #print("Completed tasks order:", order)
+    if (PRINT_LOG):
 
-    # Enumerate completed tasks in order
-    #position_map = {task_id: i for i, task_id in enumerate(order)}
+        for entry in simulation.task_log[:]:
+            print(f"Task: {entry['task']}\nAssigned to node: {entry['node']}")
+            print(f"In phase: {entry['phase']}")
+            print(f"Started at: {entry['start']}\nFinished at: {entry['finish']}")
+            print(f"Total computing time (ms): {entry['total_time_ms']}\nNumber of missing chunks: {entry['missing_chunks']}")
+            print(f"Read time: {entry['read_ms']}\n")
+        #order = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS).run()
+        #print("Completed tasks order:", order)
 
-    # Check for dependency violations
+        # Enumerate completed tasks in order
+        #position_map = {task_id: i for i, task_id in enumerate(order)}
+
+        # Check for dependency violations
     dependency_violations = 0
     for task in tasks:
         for pre_id in task.pre_tasks:
