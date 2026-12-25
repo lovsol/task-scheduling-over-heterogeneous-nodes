@@ -3,7 +3,7 @@ import os
 
 from tasks import setup_tasks
 from nodes import make_nodes
-from schedulers import NaivePullScheduler
+from schedulers import NaivePullScheduler, NearestFirstScheduler
 from simulation import Simulation
 from scenarios import TASK_GRID_SIZE, READ_MS, SEEDS, SCENARIOS
 
@@ -19,6 +19,7 @@ PRINT_LOG = False
 # All schedulers in simulation
 SCHEDULERS = {
     "naive_pull": NaivePullScheduler,
+    "nearest_first": NearestFirstScheduler
 }
 
 # Simple test function of other classes and functions for debug purposes
