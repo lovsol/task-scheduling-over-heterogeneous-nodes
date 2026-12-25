@@ -16,6 +16,7 @@ class Colors:
 # Log toggle
 PRINT_LOG = False
 
+# All schedulers in simulation
 SCHEDULERS = {
     "naive_pull": NaivePullScheduler,
 }
@@ -42,10 +43,11 @@ def main():
                 for node in nodes:
                     print(f"Node {node.id}: speed {node.speed_ratio}")
 
-                simulation = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS)
+                simulation = Simulation(tasks, nodes, scheduler_class(), READ_MS)
                 makespan = simulation.run()
                 print(f"Makespan {makespan} ms")
 
+                # Optional log for each task, turned off by default
                 if (PRINT_LOG):
                     for entry in simulation.task_log[:]:
                         print(f"Task: {entry['task']}\nAssigned to node: {entry['node']}")
@@ -53,8 +55,6 @@ def main():
                         print(f"Started at: {entry['start']}\nFinished at: {entry['finish']}")
                         print(f"Total computing time (ms): {entry['total_time_ms']}\nNumber of missing chunks: {entry['missing_chunks']}")
                         print(f"Read time: {entry['read_ms']}\n")
-                    #order = Simulation(tasks, nodes, NaivePullScheduler(), READ_MS).run()
-                    #print("Completed tasks order:", order)
 
                 # Check for dependency violations
                 dependency_violations = 0
@@ -75,7 +75,7 @@ def main():
 
                 rows.append({"scenario": scenario_name, "scheduler": scheduler_name, "seed": seed, **results})
 
-    # Make output dir and write to csv
+    # Make output dir and write to .csv file
     os.makedirs("output", exist_ok=True)
     with open("output/results.csv", "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
