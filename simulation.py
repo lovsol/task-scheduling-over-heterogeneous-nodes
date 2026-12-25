@@ -16,8 +16,6 @@ class Simulation:
         self.start_times = {}                   # Start time of each task
         self.finish_times = {}                  # Finish time of each task
         self.total_chunks_read = 0              # Total number of chunks read during simulation
-        #self.total_idle_time = 0.0              # Total time ready tasks were waiting to be assigned to a task
-        # Computational cost?
         self.task_log = []
     
     def run(self):
@@ -59,6 +57,19 @@ class Simulation:
             if node.current_task is None and len(node.queue)>0:
                 self.start_task(node, node.queue.pop(0))
 
+    def unique_chunks(self):
+        chunks = set()
+        for task in self.tasks:
+            chunks.update(task.reads)
+        return len(chunks)
+
+    def lower_bound(self):
+        fastest = min(node.speed_ratio for node in self.nodes)
+        total_compute_time = sum(task.cost_ms * fastest for task in self.tasks)
+        total_read = self.read_ms * self.unique_chunks()
+        
+        calculated_lower_bound = (total_compute_time + total_read) / len(self.nodes)
+        return calculated_lower_bound
 
     def start_task(self, node, task):
         missing_chunks = node.read_chunks(task.reads)
@@ -79,3 +90,17 @@ class Simulation:
             "missing_chunks": missing_chunks,
             "read_ms": self.read_ms * missing_chunks
         })
+
+    def results(self):
+            makespan = self.simulated_time
+            busy_time = sum(node.time_spent_ms for node in self.nodes)
+            lower_bound = self.lower_bound()
+            return {
+                "makespan_ms": makespan,
+                "lower_bound_ms": lower_bound,
+                "scheduling_quality": (makespan / lower_bound),
+                "duplicate_reads": (self.total_chunks_read - self.unique_chunks()),
+                "idle_fraction": (1 - busy_time / (len(self.nodes) * makespan)),
+                "operations_per_decision": (self.scheduler.num_operations / len(self.tasks)),               
+            }
+        

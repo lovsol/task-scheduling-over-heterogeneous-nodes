@@ -23,7 +23,7 @@ SEED = 1
 READ_MS = 5
 
 # Log toggle
-PRINT_LOG = True
+PRINT_LOG = False
 
 # Simple test function of other classes and functions for debug purposes
 def main():
@@ -67,6 +67,10 @@ def main():
         print(f"{Colors.ERROR}ERROR: Dependency violation, number of violations: {dependency_violations}{Colors.RESET}")
     else:
         print(f"{Colors.PASS}PASS: No dependency violations detected.{Colors.RESET}")
+
+    results = simulation.results()
+    for name, value in results.items():
+        print(f"{name}: {value}")
 
 if __name__ == "__main__":
     main()
