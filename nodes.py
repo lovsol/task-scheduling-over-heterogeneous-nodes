@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 import random
+from tasks import Task
 
 @dataclass
 class Node:
