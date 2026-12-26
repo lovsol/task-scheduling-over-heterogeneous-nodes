@@ -33,6 +33,14 @@ class Node:
 
         return missing_chunks
 
+    # Count number of missing chunks without any real changes to cache
+    def count_missing_chunks(self, chunks):
+        missing_chunks = 0
+        for chunk in chunks:
+            if chunk not in self.cache:
+                missing_chunks += 1
+        return missing_chunks
+
 def make_nodes(node_count, speed_ratio, chunk_capacity, seed):
     rng_from_seed = random.Random(seed)
     nodes = []
@@ -73,3 +81,9 @@ if __name__ == "__main__":
     print("Seed 1:", seed1)
     print("Seed 1 again:", seed1again)
     print("Seed 2:", seed2)
+
+    test_node = Node(id=1, speed_ratio=1, chunk_capacity=5)
+    print("Expected 2, Got:", test_node.count_missing_chunks(["a", "b"]))
+    test_node.read_chunks(["a"])
+    print("Expected 1, Got:", test_node.count_missing_chunks(["a", "b"]))
+    print("Expected a, Got:", list(test_node.cache))

@@ -81,8 +81,27 @@ class NearestFirstScheduler:
         self.ready_tasks.remove(best_task_id)
         next_task = simulation.tasks[best_task_id]
         self.last_positions[free_node.id] = next_task.pos
-        
+
         return next_task, free_node
+
+    def has_ready_tasks(self):
+        return len(self.ready_tasks) > 0
+
+# Predict Earliest Finish Time (PEFT) Scheduler, adjusted to use online scheduling
+#class OnlinePEFTScheduler:
+#    def __init__(self):
+
+# Heterogeneous Earliest Finish Time (HEFT), adjusted to be data-aware, called DA-HEFT
+class DAHEFTScheduler:
+    def __init__(self):
+        self.ready_tasks = []
+        self.num_operations = 0
+
+    def push_ready_task(self, task):
+        self.ready_tasks.append(task.id)
+
+    def pop_ready_task(self, simulation):
+
 
     def has_ready_tasks(self):
         return len(self.ready_tasks) > 0
