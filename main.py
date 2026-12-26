@@ -1,5 +1,6 @@
 import csv
 import os
+from datetime import datetime
 
 from tasks import setup_tasks
 from nodes import make_nodes
@@ -79,7 +80,9 @@ def main():
 
     # Make output dir and write to .csv file
     os.makedirs("output", exist_ok=True)
-    with open("output/results.csv", "w", newline="") as file:
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    output_file_name = f"output/{timestamp}_results.csv"
+    with open(output_file_name, "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
