@@ -96,12 +96,33 @@ class DAHEFTScheduler:
     def __init__(self):
         self.ready_tasks = []
         self.num_operations = 0
+        self.predict_finished_queue = None
 
     def push_ready_task(self, task):
         self.ready_tasks.append(task.id)
 
     def pop_ready_task(self, simulation):
+        if self.predict_finished_queue is None:
+            self.predict_finished_queue = []
+            for node in simulation.nodes:
+                self.predict_finished_queue.append(0.0)
+        next_task_id = self.ready_tasks.pop(0)
+        next_task = simulation.tasks[next_task_id]
 
+        best_node = None
+        best_finish_time = None
+        for node in simulation.nodes:
+            start = max(simulation.simulated_time, self.predict_finished_queue[node.id])
+            finish = start + next_task.cost_ms * node.speed_ratio
+
+            if best_finish_time is None or finish < best_finish_time:
+                best_node = node
+                best_finish_time = finish
+
+        self.num_operations += (1 + len(simulation.nodes))
+        self.predict_finished_queue[best_node.id] = best_finish_time
+
+        return next_task, best_node
 
     def has_ready_tasks(self):
         return len(self.ready_tasks) > 0
