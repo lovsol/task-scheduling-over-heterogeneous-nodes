@@ -6,7 +6,7 @@ from tasks import setup_tasks
 from nodes import make_nodes
 from schedulers import NaivePullScheduler, NearestFirstScheduler, DAHEFTScheduler
 from simulation import Simulation
-from scenarios import TASK_GRID_SIZE, READ_MS, SEEDS, SCENARIOS
+from scenarios import TASK_GRID_SIZE, SEEDS, SCENARIOS
 
 # Terminal message colors for easy test overview
 class Colors:
@@ -28,7 +28,7 @@ SCHEDULERS = {
 def main():
     rows = []
 
-    for scenario_name, (node_count, speed_ratio, chunk_capacity, phases) in SCENARIOS.items():
+    for scenario_name, (node_count, speed_ratio, chunk_capacity, phases, read_ms) in SCENARIOS.items():
         print(f"SCENARIO: {scenario_name}\n")
         # Setup tasks based scenario parameters
         tasks = setup_tasks(TASK_GRID_SIZE, phases)
@@ -46,7 +46,7 @@ def main():
                 for node in nodes:
                     print(f"Node {node.id}: speed {node.speed_ratio}")
 
-                simulation = Simulation(tasks, nodes, scheduler_class(), READ_MS)
+                simulation = Simulation(tasks, nodes, scheduler_class(), read_ms)
                 makespan = simulation.run()
                 print(f"Makespan {makespan} ms")
 
@@ -76,7 +76,7 @@ def main():
                     print(f"{name}: {value}")
                 print("\n")
 
-                rows.append({"scenario": scenario_name, "scheduler": scheduler_name, "seed": seed, **results})
+                rows.append({"scenario": scenario_name, "scheduler": scheduler_name, "seed": seed, "read_ms": read_ms, **results})
 
     # Make output dir and write to .csv file
     os.makedirs("output", exist_ok=True)
