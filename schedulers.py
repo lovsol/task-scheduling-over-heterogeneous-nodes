@@ -1,3 +1,5 @@
+from nodes import Node
+
 # Naive Pull Scheduler
 class NaivePullScheduler:
     def __init__(self):
@@ -97,6 +99,7 @@ class DAHEFTScheduler:
         self.ready_tasks = []
         self.num_operations = 0
         self.predict_finished_queue = None
+        self.predict_node_cache = None
 
     def push_ready_task(self, task):
         self.ready_tasks.append(task.id)
@@ -104,25 +107,34 @@ class DAHEFTScheduler:
     def pop_ready_task(self, simulation):
         if self.predict_finished_queue is None:
             self.predict_finished_queue = []
+            self.predict_node_cache = []
             for node in simulation.nodes:
+                self.predict_node_cache.append(Node(node.id, node.speed_ratio, node.chunk_capacity))
                 self.predict_finished_queue.append(0.0)
         next_task_id = self.ready_tasks.pop(0)
         next_task = simulation.tasks[next_task_id]
 
         best_node = None
         best_finish_time = None
-        for node in simulation.nodes:
-            start = max(simulation.simulated_time, self.predict_finished_queue[node.id])
-            finish = start + next_task.cost_ms * node.speed_ratio
+        for predicted in self.predict_node_cache:
+            start = max(simulation.simulated_time, self.predict_finished_queue[predicted.id])
+            compute_time = next_task.cost_ms * predicted.speed_ratio
+            read_time = simulation.read_ms * predicted.count_missing_chunks(next_task.reads)
+            finish = start + compute_time + read_time
 
             if best_finish_time is None or finish < best_finish_time:
-                best_node = node
+                best_node = predicted
                 best_finish_time = finish
 
         self.num_operations += (1 + len(simulation.nodes))
-        self.predict_finished_queue[best_node.id] = best_finish_time
+        #self.predict_finished_queue[best_node.id] = best_finish_time
 
-        return next_task, best_node
+        start = max(simulation.simulated_time, self.predict_finished_queue[best_node.id])
+        missing_chunks = best_node.read_chunks(next_task.reads)
+        total = start + next_task.cost_ms * best_node.speed_ratio + simulation.read_ms * missing_chunks
+        self.predict_finished_queue[best_node.id] = total
+
+        return next_task, simulation.nodes[best_node.id]
 
     def has_ready_tasks(self):
         return len(self.ready_tasks) > 0

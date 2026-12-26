@@ -6,7 +6,7 @@ PHASES = [
     ("phase_3", 0.9, 0)
 ]
 READ_MS = 24
-SEEDS = range(20)
+SEEDS = range(3)
 
 # [Number of nodes, Runtime variation, Memory, Phases]
 SCENARIOS = {
