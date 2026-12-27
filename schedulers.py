@@ -149,7 +149,7 @@ class OnlinePEFTScheduler:
     def compute_oct(self, simulation):
         self.optimistic_cost = {}
 
-        for task in simulation.tasks:
+        for task in reversed(simulation.tasks):
             # Tracker of estimated time left of all successors
             longest_remaining = 0.0
             for post_task_id in task.post_tasks:
@@ -168,8 +168,20 @@ class OnlinePEFTScheduler:
             self.optimistic_cost[task.id] = longest_remaining
 
     def pop_ready_task(self, simulation):
-        #
+        pass
 
     def has_ready_tasks(self):
             return len(self.ready_tasks) > 0
-    
+
+
+if __name__ == "__main__":
+    from tasks import setup_tasks
+    from simulation import Simulation
+
+    tasks = setup_tasks((1, 1, 1), [("a", 10, 0), ("b", 5, 0)])
+    nodes = [Node(0, 1, 10)]
+    scheduler = OnlinePEFTScheduler()
+    scheduler.compute_oct(Simulation(tasks, nodes, scheduler, 1))
+
+    print ("First task, expected 5, got:", scheduler.optimistic_cost[0])
+    print ("Last task, expected 0, got:", scheduler.optimistic_cost[1])
