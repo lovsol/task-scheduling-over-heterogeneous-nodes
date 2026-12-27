@@ -141,6 +141,8 @@ class OnlinePEFTScheduler:
         self.ready_tasks = []
         self.num_operations = 0
         self.optimistic_cost = None
+        self.predict_finish_queue = None
+        self.predict_cache = None
 
     def push_ready_task(self, task):
             self.ready_tasks.append(task.id)
@@ -168,7 +170,41 @@ class OnlinePEFTScheduler:
             self.optimistic_cost[task.id] = longest_remaining
 
     def pop_ready_task(self, simulation):
-        pass
+        # Build OCT
+        if self.optimistic_cost is None:
+            self.compute_oct(simulation)
+            self.predict_cache = []
+            self.predict_finish_queue = []
+            for node in simulation.nodes:
+                self.predict_cache.append(Node(node.id, node.speed_ratio, node.chunk_capacity))
+                self.predict_finish_queue.append(0)
+
+        # Prioritize tasks, choose the task with highest OCT
+        next_task_id = self.ready_tasks[0]
+        for task_id in self.ready_tasks:
+            if self.optimistic_cost[task_id] > self.optimistic_cost[next_task_id]:
+                next_task_id = task_id
+        
+        self.ready_tasks.remove(next_task_id)
+        next_task = simulation.tasks[next_task_id]
+
+        best_node = None
+        best_finish = None
+
+        for predicted in self.predict_cache:
+            start = max(simulation.simulated_time, self.predict_finish_queue[predicted.id])
+            finish = start + next_task.cost_ms * predicted.speed_ratio
+            if best_finish is None or best_finish > finish:
+                best_node = predicted
+                best_finish = finish
+
+        self.num_operations += len(self.ready_tasks) + len(self.predict_cache) +1
+        start = max(simulation.simulated_time, self.predict_finish_queue[best_node.id])
+        missing_chunks = best_node.read_chunks(next_task.reads)
+        total = start + next_task.cost_ms * best_node.speed_ratio + simulation.read_ms * missing_chunks
+        self.predict_finish_queue[best_node.id] = total
+        
+        return next_task, simulation.nodes[best_node.id]
 
     def has_ready_tasks(self):
             return len(self.ready_tasks) > 0
