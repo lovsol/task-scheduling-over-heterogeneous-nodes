@@ -89,10 +89,6 @@ class NearestFirstScheduler:
     def has_ready_tasks(self):
         return len(self.ready_tasks) > 0
 
-# Predict Earliest Finish Time (PEFT) Scheduler, adjusted to use online scheduling
-#class OnlinePEFTScheduler:
-#    def __init__(self):
-
 # Heterogeneous Earliest Finish Time (HEFT), adjusted to be data-aware, called DA-HEFT
 class DAHEFTScheduler:
     def __init__(self):
@@ -138,3 +134,42 @@ class DAHEFTScheduler:
 
     def has_ready_tasks(self):
         return len(self.ready_tasks) > 0
+
+# Predict Earliest Finish Time (PEFT) Scheduler, adjusted to use online scheduling
+class OnlinePEFTScheduler:
+    def __init__(self):
+        self.ready_tasks = []
+        self.num_operations = 0
+        self.optimistic_cost = None
+
+    def push_ready_task(self, task):
+            self.ready_tasks.append(task.id)
+
+    # Compute the Optimistic Cost Table (OCT), based on PEFT documentation
+    def compute_oct(self, simulation):
+        self.optimistic_cost = {}
+
+        for task in simulation.tasks:
+            # Tracker of estimated time left of all successors
+            longest_remaining = 0.0
+            for post_task_id in task.post_tasks:
+                post_task = simulation.tasks[post_task_id]
+                cheapest_node = None
+
+                # Cheapest plan from node to finish
+                for node in simulation.nodes:
+                    cost = self.optimistic_cost[post_task_id] + post_task.cost_ms * node.speed_ratio
+                    if cheapest_node is None or cost < cheapest_node:
+                        cheapest_node = cost
+                
+                # A tasks OCT is set based on its most expensive path of successors
+                if cheapest_node > longest_remaining:
+                    longest_remaining = cheapest_node
+            self.optimistic_cost[task.id] = longest_remaining
+
+    def pop_ready_task(self, simulation):
+        #
+
+    def has_ready_tasks(self):
+            return len(self.ready_tasks) > 0
+    
