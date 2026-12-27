@@ -194,9 +194,10 @@ class OnlinePEFTScheduler:
         for predicted in self.predict_cache:
             start = max(simulation.simulated_time, self.predict_finish_queue[predicted.id])
             finish = start + next_task.cost_ms * predicted.speed_ratio
-            if best_finish is None or best_finish > finish:
+            optimistic_finish = finish+ self.optimistic_cost[next_task_id]
+            if best_finish is None or optimistic_finish < best_finish:
                 best_node = predicted
-                best_finish = finish
+                best_finish = optimistic_finish
 
         self.num_operations += len(self.ready_tasks) + len(self.predict_cache) +1
         start = max(simulation.simulated_time, self.predict_finish_queue[best_node.id])
@@ -214,10 +215,19 @@ if __name__ == "__main__":
     from tasks import setup_tasks
     from simulation import Simulation
 
+    # Online PEFT tests
     tasks = setup_tasks((1, 1, 1), [("a", 10, 0), ("b", 5, 0)])
     nodes = [Node(0, 1, 10)]
     scheduler = OnlinePEFTScheduler()
     scheduler.compute_oct(Simulation(tasks, nodes, scheduler, 1))
-
     print ("First task, expected 5, got:", scheduler.optimistic_cost[0])
     print ("Last task, expected 0, got:", scheduler.optimistic_cost[1])
+
+    scheduler = OnlinePEFTScheduler()
+    simulation = Simulation(tasks, nodes, scheduler, 1)
+    scheduler.push_ready_task(tasks[1])
+    scheduler.push_ready_task(tasks[0])
+    task, node = scheduler.pop_ready_task(simulation)
+    print("Priority pick, expected 0, got:", task.id)
+
+    

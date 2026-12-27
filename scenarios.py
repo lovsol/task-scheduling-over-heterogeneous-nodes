@@ -6,7 +6,7 @@ PHASES = [
     ("phase_3", 0.9, 0)
 ]
 READ_MS = 5.2   
-SEEDS = range(1) # 20 for real experiment run
+SEEDS = range(5) # 20 for real experiment run
 
 # [Number of nodes, Runtime variation, Memory, Phases, Read per chunk (ms)]
 SCENARIOS = {
